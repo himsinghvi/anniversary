@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api.js";
 import { PALETTES } from "../lib/choreography.js";
+import { downscaleImage } from "../lib/downscale.js";
 
 const STYLES = ["romantic", "shayari", "poem", "cute", "letter", "improve"];
 const LANGS = ["english", "hindi", "hinglish", "urdu"];
@@ -86,7 +87,10 @@ export default function Setup({ config, onSaved, navigate }) {
     if (!files?.length) return;
     setBusy("photos");
     try {
-      const res = await api.uploadPhotos(files);
+      // Shrink each image in the browser first (keeps phone photos under the
+      // serverless upload limit and makes the surprise load faster).
+      const prepared = await Promise.all(Array.from(files).map((f) => downscaleImage(f)));
+      const res = await api.uploadPhotos(prepared);
       setPhotos(res.config.photos || []);
       onSaved(res.config);
       flash(`Added ${res.photos.length} photo(s) 📸`);

@@ -34,9 +34,10 @@ export default function MusicPlayer({ music, started }) {
 
   const source = music?.source || "none";
   const ytId = source === "youtube" ? youTubeId(music?.youtube_url) : "";
+  // Absolute URL (Blob) when deployed; otherwise the local /uploads path.
   const localUrl =
-    source === "local" && music?.local_filename
-      ? `/uploads/music/${music.local_filename}`
+    source === "local"
+      ? music?.url || (music?.local_filename ? `/uploads/music/${music.local_filename}` : "")
       : "";
 
   useEffect(() => {
