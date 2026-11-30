@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { buildJourney } from "../lib/choreography.js";
 import { randomSeed } from "../lib/rng.js";
+import { yearsTogether, nextAnniversaryInDays } from "../lib/years.js";
 import ParticleField from "../components/ParticleField.jsx";
 import TapSurprise from "../components/TapSurprise.jsx";
 import MusicPlayer from "../components/MusicPlayer.jsx";
@@ -8,7 +9,17 @@ import OpeningGate from "../components/OpeningGate.jsx";
 import Scene from "../components/Scene.jsx";
 import Finale from "../components/Finale.jsx";
 
-export default function Experience({ config, navigate }) {
+export default function Experience({ config: rawConfig, navigate }) {
+  // Prefer the IST-anchored, client-side year so the experience matches the
+  // setup screen and the live ticker (the server computes in UTC, which can be
+  // a day behind near the anniversary). Fall back to the API value only if we
+  // can't compute it (e.g. no date).
+  const config = useMemo(() => {
+    const years = yearsTogether(rawConfig.anniversary_date) ?? rawConfig.years;
+    const nextIn = nextAnniversaryInDays(rawConfig.anniversary_date) ?? rawConfig.next_in_days;
+    return { ...rawConfig, years, next_in_days: nextIn };
+  }, [rawConfig]);
+
   // A fresh seed per mount → a different journey. ?seed=123 pins a specific one.
   const initialSeed = useMemo(() => {
     const q = new URLSearchParams(window.location.search).get("seed");

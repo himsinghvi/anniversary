@@ -86,9 +86,12 @@ function Typed({ text, run }) {
 // signed, with a "surprise me again" button that reseeds the whole journey.
 export default function Finale({ config, accent, onReplay }) {
   const [ref, inView] = useInView({ threshold: 0.3 });
+  const years = config.years;
+  const yw = years === 1 ? "year" : "years";
+  const yearsLead = years != null ? `${years} ${yw} in, and ` : "";
   const letter =
     config.message ||
-    `Happy anniversary, ${config.partner2 || "my love"}. Every year with you is my favourite one yet. Here's to all the ones still coming. — ${config.partner1 || "yours, always"}`;
+    `Happy anniversary, ${config.partner2 || "my love"}. ${yearsLead}every day with you is still my favourite one. Here's to all the ones still coming. — ${config.partner1 || "yours, always"}`;
 
   return (
     <section ref={ref} className="scene finale-scene">
@@ -96,9 +99,7 @@ export default function Finale({ config, accent, onReplay }) {
       <div className="finale-card glass">
         <div className="finale-seal">♥</div>
         <h2 className="finale-title">
-          {config.years != null
-            ? `${config.years} ${config.years === 1 ? "year" : "years"}, and counting`
-            : "to us"}
+          {years != null ? `${years} ${yw}, and counting` : "to us"}
         </h2>
         <Typed text={letter} run={inView} />
         {config.message && (
@@ -107,7 +108,10 @@ export default function Finale({ config, accent, onReplay }) {
         <button className="replay-btn no-spray" onClick={onReplay}>
           ✨ surprise me again
         </button>
-        <p className="finale-foot">made just for you · {config.partner1} & {config.partner2}</p>
+        <p className="finale-foot">
+          {years != null ? `${years} ${yw} of us · ` : ""}
+          {config.partner1} &amp; {config.partner2}
+        </p>
       </div>
     </section>
   );

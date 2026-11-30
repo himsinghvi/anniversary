@@ -8,6 +8,7 @@
 // identically (handy for "share this exact one").
 
 import { makeRng, pick, intRange, range, shuffle } from "./rng.js";
+import { yearsTogether } from "./years.js";
 
 export const PALETTES = [
   { name: "aurora",   bg: ["#1a0b2e", "#3b0d60", "#7b2d8e"], accent: "#ff6ec7", ink: "#fce7ff" },
@@ -39,6 +40,19 @@ const INTERLUDES = [
   "i keep falling for the same person, over and over.",
 ];
 
+// Interlude lines that reference the real years-together count, so the number
+// also shows up woven through the journey (not just on the counter).
+function yearLines(years) {
+  if (years == null) return [];
+  const w = years === 1 ? "year" : "years";
+  return [
+    `${years} ${w} in, and you still feel like the best decision i ever made.`,
+    `${years} trips around the sun together — and i'd take every one again.`,
+    `${years} ${w} of us, and my favourite story is still being written.`,
+    `somehow ${years} ${w} with you went by like one long, perfect day.`,
+  ];
+}
+
 function themeOrder(rng, preferred) {
   const idx = PALETTES.findIndex((p) => p.name === preferred);
   const rest = shuffle(rng, PALETTES.map((_, i) => i).filter((i) => i !== idx));
@@ -50,6 +64,7 @@ export function buildJourney(config, seed) {
   const photos = (config.photos || []).slice();
   const order = shuffle(rng, photos);
   const paletteOrder = themeOrder(rng, config.theme || "aurora");
+  const years = config.years ?? yearsTogether(config.anniversary_date);
 
   const gate = pick(rng, ["envelope", "gift", "curtain", "starfield"]);
 
@@ -64,7 +79,12 @@ export function buildJourney(config, seed) {
   });
 
   // 2) Photo scenes, with interludes / surprises woven in unpredictably.
-  const interludes = shuffle(rng, INTERLUDES);
+  // Guarantee a year-aware line shows first (when the year is known), then mix
+  // the rest so the number appears both on the counter and in the prose.
+  const yl = shuffle(rng, yearLines(years));
+  const interludes = yl.length
+    ? [yl[0], ...shuffle(rng, [...yl.slice(1), ...INTERLUDES])]
+    : shuffle(rng, INTERLUDES);
   let interludeAt = 0;
   let reasonsPlaced = false;
   let scratchPlaced = false;

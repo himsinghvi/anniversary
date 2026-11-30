@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api.js";
 import { PALETTES } from "../lib/choreography.js";
 import { downscaleImage } from "../lib/downscale.js";
+import { yearsTogether } from "../lib/years.js";
 
 const STYLES = ["romantic", "shayari", "poem", "cute", "letter", "improve"];
 const LANGS = ["english", "hindi", "hinglish", "urdu"];
@@ -47,15 +48,8 @@ export default function Setup({ config, onSaved, navigate }) {
     api.aiStatus().then(setAi).catch(() => setAi({ configured: false }));
   }, [config]);
 
-  const years = useMemo(() => {
-    if (!form.anniversary_date) return null;
-    const d = new Date(form.anniversary_date);
-    if (isNaN(d)) return null;
-    const now = new Date();
-    let y = now.getFullYear() - d.getFullYear();
-    if (now.getMonth() < d.getMonth() || (now.getMonth() === d.getMonth() && now.getDate() < d.getDate())) y--;
-    return Math.max(y, 0);
-  }, [form.anniversary_date]);
+  // Same IST-anchored calc the experience uses, so the number matches.
+  const years = useMemo(() => yearsTogether(form.anniversary_date), [form.anniversary_date]);
 
   const flash = (m) => {
     setToast(m);
