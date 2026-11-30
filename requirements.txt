@@ -1,8 +1,12 @@
-fastapi==0.115.6
-uvicorn[standard]==0.34.0
-python-multipart==0.0.20
-aiofiles==24.1.0
-pydantic==2.10.4
-openai==1.58.1
-python-dotenv==1.0.1
-httpx==0.28.1
+# Pinned low-end versions; newer resolves are allowed so prebuilt wheels exist
+# on whatever Python the host uses (Vercel's uv builder currently ships 3.14,
+# which needs pydantic 2.12+ for cp314 wheels). Plain uvicorn (no [standard])
+# avoids compiling uvloop, which has no 3.14 wheel and isn't needed serverless.
+fastapi>=0.115.6
+uvicorn>=0.34.0
+python-multipart>=0.0.20
+aiofiles>=24.1.0
+pydantic>=2.12,<3
+openai>=1.58.1
+python-dotenv>=1.0.1
+httpx>=0.28.1
